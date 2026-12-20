@@ -1,0 +1,7 @@
+DocGuard backend updates
+
+- Evaluation summary and daily time-series APIs now use bounded, request-selected date windows (1-365 days) and aggregate live evaluation_results rows.
+- Encryption, watermarking, and signature dashboard counters now derive from the live evaluation_results table rather than interpreting nullable metric values or relying on generated report JSON files.
+- Public registration remains user-role-only; authentication API behavior and the supplied database schema remain unchanged.
+
+Configuration: retain your existing .env values. No database migration is required for these changes.

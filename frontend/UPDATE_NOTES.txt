@@ -1,0 +1,6 @@
+DocGuard frontend updates
+
+- Evaluation charts now let administrators select a metric and a 7/30/90/365-day window.
+- The evaluation tab refreshes live evaluation records, summary aggregates, time-series points, and feature metrics every 15 seconds while open.
+- Login and registration pages now have reciprocal navigation links, improved validation/error feedback, autocomplete hints, and disabled submit states while requests are in progress.
+- Existing route paths (/login and /signup) and authentication API contract are preserved.
