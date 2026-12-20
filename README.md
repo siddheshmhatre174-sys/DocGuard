@@ -9,7 +9,7 @@ DocGuard is a web application for securely managing documents. The repository co
 ├── backend/                 # Express API, authentication, file and access services
 ├── frontend/                # React single-page application
 ├── database/
-│   └── schema.sql           # MySQL schema (copied from the supplied schema)
+│   └── schema.sql           # MySQL schema 
 ├── .gitignore
 └── README.md
 ```
