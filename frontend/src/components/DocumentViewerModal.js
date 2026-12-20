@@ -18,7 +18,7 @@ function DocumentViewerModal({ fileId, fileName, passkey, otp, onClose }) {
       return;
     }
     viewFile();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    
   }, [fileId, passkey, otp]);
 
   useEffect(() => {
