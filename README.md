@@ -1,272 +1,513 @@
-# DocGuard
+DocGuard – Secure Document Management System
 
-DocGuard is a web application for securely managing documents. The repository contains a React frontend, a Node.js/Express REST API, and the MySQL database schema used by the application.
+DocGuard is a web application for securely managing, protecting, and sharing digital documents. It provides a centralized document management platform with authentication, role-based access control, geolocation-based restrictions, digital signatures, document watermarking, verification, and security monitoring.
 
-## Contents
+The repository contains a React frontend, a Node.js/Express REST API, and the MySQL-compatible database schema used by the application.
 
-```text
+Contents
+
 .
-├── backend/                 # Express API, authentication, file and access services
+├── backend/                 # Express API, authentication and document services
 ├── frontend/                # React single-page application
 ├── database/
-│   └── schema.sql           # MySQL schema 
+│   └── schema.sql           # MySQL database schema
 ├── .gitignore
 └── README.md
-```
 
-## Features represented in this codebase
+Features
 
-- User registration and login with JWT-based authentication.
-- Role-protected user and administrator routes.
-- Document upload, listing, viewing/download workflows and file metadata.
-- File access rules and access requests, including expiry and location-related fields.
-- Audit logs, feedback, security alerts and anomaly-related administration.
-- Document signature, watermark and encryption utilities.
-- Local storage support and optional Azure Blob Storage integration.
-- Optional SMTP-based email delivery for OTP-related workflows.
-- Admin dashboard endpoints for users, documents, logs, storage, evaluations and security information.
-- Evaluation result storage and admin endpoints for metric summaries and date-grouped time-series data.
+- User Authentication: User registration and login with JWT-based authentication.
+- Role-Based Access Control: Role-protected user and administrator routes.
+- Document Management: Upload, list, view, download, and manage documents.
+- Geolocation-Based Restrictions: Restrict document access based on geographical location and configured location-access rules.
+- Document Access Rules: Manage document permissions, access requests, expiry, and location-related restrictions.
+- Digital Signatures: Document signing and signature verification utilities.
+- Document Watermarking: Apply watermarks to documents for additional protection.
+- Document Verification: Maintain document verification records and related information.
+- Audit Logging: Record application activities and document-related events.
+- Security Monitoring: Security alerts and anomaly-related administration.
+- Admin Dashboard: Manage users, documents, logs, storage, evaluations, and security information.
+- Evaluation and Analytics: Store evaluation results and display metric summaries and time-series information.
+- Feedback Management: Allow users to submit feedback and administrators to manage responses.
+- File Storage: Local file storage support and optional Azure Blob Storage integration.
+- Email Integration: Optional SMTP-based email delivery for OTP-related workflows.
 
-The exact availability of a feature depends on its configuration and the data present in the database. Evaluation charts can only show meaningful trends after evaluation records have been written to `evaluation_results`.
+The exact availability of optional features depends on application configuration and the data present in the database.
 
-## Technology stack
+Technology Stack
 
-### Frontend
+Frontend
 
-- React 18 and Create React App (`react-scripts`)
+- React 18
+- JavaScript
 - React Router
 - Axios
 - Tailwind CSS
-- React Leaflet / Leaflet and Google Maps React integration
+- React Leaflet / Leaflet
+- Google Maps React integration
 
-### Backend
+Backend
 
-- Node.js and Express
-- MySQL with `mysql2`
-- JWT authentication and `bcryptjs` password hashing
-- Multer file uploads
+- Node.js
+- Express.js
+- REST API
+- MySQL2 Promise API ("mysql2/promise")
+- JSON Web Token (JWT)
+- bcryptjs
+- Multer
+- Nodemailer
 - Azure Blob Storage SDK (optional)
-- Nodemailer (optional SMTP)
-- PDF/image processing libraries including `pdf-lib`, `sharp` and `jimp`
+- pdf-lib
+- sharp
+- jimp
 
-### Database
+Database
 
-- MySQL with `utf8mb4`
-- Schema: [`database/schema.sql`](database/schema.sql)
+- MySQL
+- TiDB Cloud (cloud-hosted MySQL-compatible database)
+- utf8mb4 character encoding
+- InnoDB storage engine
 
-## Prerequisites
+Deployment and Hosting
 
-Install the following before running the project:
+Component| Platform
+Frontend| Vercel
+Backend| Render
+Cloud Database| TiDB Cloud
+Source Code| GitHub
 
-- Node.js (use a currently supported LTS release) and npm.
-- MySQL 8.0 or a compatible MySQL release supporting the JSON and InnoDB features used by the schema.
-- Git (for cloning and version control).
+Prerequisites
 
-Azure Blob Storage and SMTP credentials are optional. The application can be configured to use local file storage and the mailer has a console fallback when SMTP is not configured.
+Install the following before running the project locally:
 
-## 1. Clone the repository
+- Node.js (currently supported LTS version)
+- npm
+- MySQL 8.0 or a compatible MySQL database
+- Git
 
-```bash
-git clone https://github.com/<your-account>/<your-repository>.git
-cd <your-repository>
-```
+Azure Blob Storage and SMTP credentials are optional.
 
-## 2. Create the database
+Installation and Setup
 
-Create the database and tables by importing the supplied schema:
+1. Clone the Repository
 
-```bash
+git clone https://github.com/siddheshmhatre174-sys/DocGuard.git
+cd DocGuard
+
+2. Database Setup
+
+Create the database and tables using the supplied schema.
+
+Using MySQL command line:
+
 mysql -u root -p < database/schema.sql
-```
 
-The script creates and selects the `docguard` database. It defines users, files, access rules and requests, logs, feedback, signatures, watermarks, verification records, evaluation results, location access, storage settings and security alerts.
+Alternatively, import the schema using MySQL Workbench.
 
-Create a dedicated MySQL user and grant it access to `docguard` rather than using the MySQL root account for the application. For example, run the following in a MySQL session and replace the example password with a strong unique value:
+The schema includes tables for:
 
-```sql
-CREATE USER 'docguard_user'@'localhost' IDENTIFIED BY 'REPLACE_WITH_A_STRONG_PASSWORD';
+- Users
+- Files
+- Access rules
+- Access requests
+- Audit logs
+- Feedback
+- Document signatures
+- Document watermarks
+- Document verifications
+- Evaluation results
+- User location access
+- Storage settings
+- Security alerts
+
+The database script creates and selects the "docguard" database.
+
+For application use, create a dedicated database user with appropriate permissions rather than using the MySQL root account.
+
+Example:
+
+CREATE USER 'docguard_user'@'localhost'
+IDENTIFIED BY 'REPLACE_WITH_A_STRONG_PASSWORD';
+
 GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX
 ON docguard.* TO 'docguard_user'@'localhost';
+
 FLUSH PRIVILEGES;
-```
 
-Adjust host permissions to match where the backend runs. Do not commit real database credentials.
+Adjust the database host permissions according to your environment.
 
-## 3. Configure the backend
+3. Backend Setup
 
-```bash
+Navigate to the backend directory:
+
 cd backend
-cp .env.example .env
-```
 
-Edit `backend/.env` and set at least:
+Install dependencies:
 
-| Variable | Purpose |
-|---|---|
-| `PORT` | API port (default `5000`) |
-| `NODE_ENV` | Runtime environment, e.g. `development` or `production` |
-| `DB_HOST` | MySQL hostname |
-| `DB_USER` | MySQL application username |
-| `DB_PASS` | MySQL application password |
-| `DB_NAME` | Database name, normally `docguard` |
-| `DB_CONNECTION_LIMIT` | MySQL connection pool size |
-| `JWT_SECRET` | Long, random signing secret (at least 32 characters) |
-| `JWT_EXPIRES_IN` | JWT lifetime (default example: `1h`) |
-| `FRONTEND_URL` | Allowed frontend origin; comma-separated origins are supported by the API |
-| `TRUST_PROXY` | Set to `true` only when correctly deployed behind a trusted reverse proxy |
-| `MAX_UPLOAD_BYTES` | Maximum upload size in bytes |
-| `ALLOWED_FILE_EXTENSIONS` | Comma-separated allowed upload extensions |
-
-Optional integrations:
-
-- Azure: `AZURE_STORAGE_CONNECTION_STRING` and `AZURE_CONTAINER_NAME`.
-- SMTP: `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` and `SMTP_FROM`.
-- OTP diagnostics: keep `OTP_DEBUG=false` outside local development.
-
-Install dependencies and start the API:
-
-```bash
 npm install
+
+Create a ".env" file using the supplied environment template, if available:
+
+cp .env.example .env
+
+Configure the backend environment variables:
+
+NODE_ENV=development
+PORT=5000
+
+FRONTEND_URL=http://localhost:3000
+
+JWT_SECRET=your_secure_random_secret
+JWT_EXPIRES_IN=1h
+
+DB_HOST=localhost
+DB_PORT=3306
+DB_USER=docguard_user
+DB_PASS=your_database_password
+DB_NAME=docguard
+DB_SSL=false
+DB_CONNECTION_LIMIT=10
+
+TRUST_PROXY=false
+MAX_UPLOAD_BYTES=20971520
+OTP_DEBUG=false
+
+Update the values according to your local database configuration.
+
+Install and start the backend:
+
+npm start
+
+For development, if the development script is available:
+
 npm run dev
-```
 
-For a normal start:
+The backend listens on the configured port.
 
-```bash
-npm start
-```
+Basic endpoints:
 
-The API listens on the configured port. Useful basic endpoints are `GET /` and `GET /health`.
+- "GET /"
+- "GET /health"
 
-## 4. Create an administrator account
+4. Create an Administrator Account
 
-The backend includes a helper script to create an admin account. Run it from the `backend` directory after configuring `.env` and importing the schema:
+The backend includes an administrator account creation helper.
 
-```bash
+After configuring the backend environment and database, run:
+
 npm run create-admin -- admin@example.com 'Use-A-Strong-Password-At-Least-12-Chars' 'Project Admin'
-```
 
-The script requires a password of at least 12 characters and stores a bcrypt hash. Do not put real passwords in shell history or public documentation; use a secure local method when creating production credentials.
+Use a strong, unique password and avoid putting real production credentials in shell history.
 
-New public registrations are created through the normal registration endpoint and should not be assumed to have administrator privileges.
+New public registrations should not automatically be assumed to have administrator privileges.
 
-## 5. Configure and run the frontend
+5. Frontend Setup
 
-In a second terminal:
+Open another terminal and navigate to the frontend directory:
 
-```bash
 cd frontend
-cp .env.example .env
-```
 
-Set `REACT_APP_API_BASE` in `frontend/.env` to the backend base URL, for local development:
+Install dependencies:
 
-```dotenv
-REACT_APP_API_BASE=http://localhost:5000
-```
-
-Then install dependencies and start React:
-
-```bash
 npm install
+
+Create a ".env" file:
+
+cp .env.example .env
+
+Configure the API base URL:
+
+REACT_APP_API_BASE=http://localhost:5000
+
+Start the frontend:
+
 npm start
-```
 
-The development frontend normally opens at `http://localhost:3000`. Ensure the same origin is included in the backend `FRONTEND_URL` setting.
+The development frontend normally runs at:
 
-Create an optimized frontend build with:
+http://localhost:3000
 
-```bash
+Ensure the frontend origin matches the backend "FRONTEND_URL" configuration.
+
+To generate an optimized production build:
+
 npm run build
-```
 
-## API route overview
+Cloud Deployment
 
-The backend mounts these route groups at the root API origin:
+DocGuard is configured for deployment using Vercel, Render, and TiDB Cloud.
 
-| Route prefix | Purpose |
-|---|---|
-| `/auth` | Registration, login, profile and admin user management |
-| `/files` | Document/file operations |
-| `/access` | Access rules and access requests |
-| `/logs` | Audit log endpoints |
-| `/admin` | Admin-only dashboard, storage, documents, evaluation and metric endpoints |
-| `/security` | Security-related routes |
-| `/feedback` | Feedback and replies |
+1. Database Deployment – TiDB Cloud
 
-Most protected routes require a bearer token in the `Authorization` header. Administrator endpoints additionally require the authenticated user's role to be `admin`.
+The application uses TiDB Cloud as its cloud-hosted MySQL-compatible database.
 
-### Evaluation and chart data
+Deployment steps:
 
-The dashboard evaluation APIs include:
+1. Create a TiDB Cloud database instance.
+2. Configure the database and create the "docguard" database if required.
+3. Import the existing DocGuard database backup or schema.
+4. Obtain the database connection details.
+5. Configure the backend database environment variables in Render.
 
-- `GET /admin/evaluations` — recent evaluation records.
-- `GET /admin/evaluations/stats/summary?days=7` — aggregates metric counts, averages, minima and maxima for the requested date window (1–365 days), along with related log/geofence summaries.
-- `GET /admin/evaluations/stats/timeseries/:metric?days=7` — daily average and count for a selected `metric_key`.
-- `GET /admin/metrics/:metric_key/drilldown` — recent records for a metric.
-- `GET /admin/metrics/encryption`, `/admin/metrics/geofencing`, `/admin/metrics/watermarking`, `/admin/metrics/signature` and `/admin/metrics/health` — feature-level metric endpoints.
-- `POST /admin/evaluations/client` — records a client-side evaluation metric.
+Database environment variables:
 
-These routes are protected by authentication and the admin role. To populate charts, run the evaluation scripts or use the application's evaluation workflows so that rows exist in the `evaluation_results` table. The dashboard cannot infer evaluation results when that table is empty.
+Variable| Description
+"DB_HOST"| TiDB Cloud hostname
+"DB_PORT"| TiDB connection port, normally "4000"
+"DB_USER"| TiDB database username
+"DB_PASS"| TiDB database password
+"DB_NAME"| "docguard"
+"DB_SSL"| "true"
+"DB_CONNECTION_LIMIT"| Connection pool limit
 
-## Evaluation scripts
+The backend uses "mysql2/promise" for asynchronous database operations and connection pooling.
 
-The backend includes numbered evaluation scripts under `backend/scripts/` for encryption performance, signature verification, watermark robustness, access control, anomaly detection and report generation. There are also supporting/manual test scripts and sample files in `backend/scripts/test_samples/`.
+SSL/TLS should be configured according to the connection requirements and certificate instructions provided by TiDB Cloud.
 
-Run scripts from the backend directory and inspect each script before executing it, especially in production environments. Some scripts may process local sample files, write report files, or require a configured database or external service. The admin API also exposes an allow-listed evaluation runner for selected scripts.
+2. Backend Deployment – Render
 
-## File storage
+The backend is deployed on Render.
 
-Local uploads are stored under `backend/uploads/` and are intentionally ignored by Git. The repository includes `backend/uploads/.gitkeep` so the directory exists in a fresh checkout. Do not commit user documents or other uploaded content.
+Deployment configuration:
 
-Azure Blob Storage is optional. Configure its connection string and container name in the backend environment to enable it, then use the admin storage controls where appropriate.
+Setting| Value
+Root Directory| "backend"
+Build Command| "npm install"
+Start Command| "npm start"
+Runtime| Node.js
 
-## Security and deployment notes
+Configure the required production environment variables in:
 
-- Never commit `.env` files, passwords, JWT secrets, SMTP credentials, Azure connection strings, private keys or real user documents.
-- Use HTTPS in production and configure CORS `FRONTEND_URL` to only the required frontend origins.
-- Use a strong, unique `JWT_SECRET`; rotate it if it is exposed.
-- Use a dedicated least-privilege database account.
-- Set upload size and extension restrictions deliberately for your deployment.
-- Configure `TRUST_PROXY` only when the app is behind a trusted proxy.
-- Configure real SMTP for reliable OTP/email delivery; the development fallback logs mail contents to the backend console and must not be treated as production email delivery.
-- Review the deployment platform's persistent-storage requirements if using local uploads. Ephemeral application filesystems are not suitable for durable user documents.
-- Back up the MySQL database and any configured document storage.
-- Do not publish evaluation outputs if they contain sensitive data from real documents or users; review the files in `backend/evaluation_results/` before making the repository public.
+Render Dashboard → Backend Service → Environment
 
-## GitHub upload
+Example production configuration:
 
-The repository-level `.gitignore` excludes environment files, dependencies, build output, logs, local uploads and common operating-system/editor files. The `.env.example` files are intentionally included as configuration templates.
+NODE_ENV=production
+TRUST_PROXY=true
 
-Before pushing, review the staged files:
+FRONTEND_URL=https://your-frontend-domain.vercel.app
 
-```bash
-git status
-git add .
-git status
-```
+JWT_SECRET=your_secure_production_secret
+JWT_EXPIRES_IN=1h
 
-Then commit and push:
+DB_HOST=your_tidb_hostname
+DB_PORT=4000
+DB_USER=your_tidb_username
+DB_PASS=your_tidb_password
+DB_NAME=docguard
+DB_SSL=true
+DB_CONNECTION_LIMIT=10
 
-```bash
-git commit -m "Initial DocGuard project"
-git branch -M main
-git remote add origin https://github.com/<your-account>/<your-repository>.git
-git push -u origin main
-```
+MAX_UPLOAD_BYTES=20971520
+OTP_DEBUG=false
 
-If the GitHub repository already has commits, follow GitHub's instructions for connecting an existing local repository and resolve any history conflicts before pushing.
+Replace the example values with the actual production configuration.
 
-## Troubleshooting
+Render provides the application port through the "PORT" environment variable. The backend should listen on "process.env.PORT".
 
-- **Backend exits because DB variables are missing:** confirm `backend/.env` exists and contains `DB_HOST`, `DB_USER`, `DB_PASS` and `DB_NAME`.
-- **Database connection refused:** confirm MySQL is running and the host, port (if customized), credentials and grants are correct.
-- **Browser CORS error:** set `FRONTEND_URL` to the exact frontend origin and restart the backend.
-- **Frontend cannot reach the API:** verify `REACT_APP_API_BASE` and that the backend is running.
-- **Admin dashboard returns 403:** log in using an account whose `users.role` is `admin`.
-- **Evaluation charts are empty:** confirm `evaluation_results` contains rows in the selected date range and that the selected metric key matches the stored `metric_key` values.
-- **Azure storage unavailable:** check the connection string, container name and Azure permissions; local storage remains the fallback configuration.
+After deployment, verify that the backend starts successfully and that the database connection works.
 
-## License
+3. Frontend Deployment – Vercel
 
-No license file is included. Add a license before distributing or accepting external contributions, and choose terms that reflect the project's ownership and intended use.
+The frontend is deployed using Vercel.
+
+Deployment configuration:
+
+Setting| Value
+Root Directory| "frontend"
+Framework Preset| Create React App
+Build Command| "npm run build"
+Output Directory| "build"
+Install Command| "npm install"
+
+Configure the frontend environment variable:
+
+REACT_APP_API_BASE=https://your-render-backend-url.onrender.com
+
+Add this variable under:
+
+Vercel Dashboard → Project → Settings → Environment Variables
+
+Select the appropriate deployment environments and save.
+
+After adding or modifying environment variables, redeploy the frontend for the changes to take effect.
+
+4. Production Communication
+
+The production application follows this architecture:
+
+              User / Browser
+                    |
+                    v
+             Vercel Frontend
+              (React App)
+                    |
+                    | HTTPS API Requests
+                    v
+             Render Backend
+             (Node.js/Express)
+                    |
+                    | MySQL Connection
+                    | SSL/TLS
+                    v
+               TiDB Cloud
+               (Database)
+
+The frontend communicates with the backend through the configured API base URL. The backend handles authentication, document operations, access restrictions, and database interactions.
+
+API Route Overview
+
+The backend mounts the following route groups at the root API origin:
+
+Route Prefix| Purpose
+"/auth"| Registration, login, profile, and administrator user management
+"/files"| Document and file operations
+"/access"| Access rules and access requests
+"/logs"| Audit log endpoints
+"/admin"| Administrator dashboard, storage, evaluation, and metrics
+"/security"| Security-related operations
+"/feedback"| Feedback and administrator replies
+
+Most protected routes require a bearer token in the "Authorization" header.
+
+Administrator endpoints additionally require the authenticated user's role to be "admin".
+
+Evaluation and Dashboard Analytics
+
+The application includes evaluation and analytics APIs for monitoring different security-related metrics.
+
+Important endpoints include:
+
+- "GET /admin/evaluations" – Retrieve evaluation records.
+- "GET /admin/evaluations/stats/summary?days=7" – Retrieve metric summaries for a selected date range.
+- "GET /admin/evaluations/stats/timeseries/:metric?days=7" – Retrieve daily metric averages and counts.
+- "GET /admin/metrics/:metric_key/drilldown" – Retrieve recent records for a metric.
+- "GET /admin/metrics/encryption" – Encryption metrics.
+- "GET /admin/metrics/geofencing" – Geofencing metrics.
+- "GET /admin/metrics/watermarking" – Watermarking metrics.
+- "GET /admin/metrics/signature" – Digital signature metrics.
+- "GET /admin/metrics/health" – Health-related metrics.
+- "POST /admin/evaluations/client" – Record client-side evaluation metrics.
+
+These endpoints are protected by authentication and administrator authorization.
+
+Evaluation charts require records in the "evaluation_results" database table. Meaningful trends will only appear after evaluation records have been generated.
+
+Evaluation Scripts
+
+The backend includes evaluation scripts under:
+
+backend/scripts/
+
+These cover areas such as:
+
+- Encryption performance
+- Digital signature verification
+- Watermark robustness
+- Access control
+- Anomaly detection
+- Evaluation report generation
+
+Additional supporting test scripts and sample files are available under:
+
+backend/scripts/test_samples/
+
+Review scripts before running them, especially in production, because some may process local files, generate reports, or require external services.
+
+File Storage
+
+The application supports local file storage and optional Azure Blob Storage integration.
+
+Local Storage
+
+Local uploaded documents are stored under:
+
+backend/uploads/
+
+The upload directory is ignored by Git to prevent user documents from being committed.
+
+Azure Blob Storage
+
+Azure Blob Storage can be configured using:
+
+AZURE_STORAGE_CONNECTION_STRING=your_connection_string
+AZURE_CONTAINER_NAME=docguard-files
+
+Configure valid Azure credentials and permissions before enabling cloud storage.
+
+Production note: Local filesystems on hosting platforms may be ephemeral. For durable document storage, configure persistent storage or a suitable cloud storage service.
+
+Security Considerations
+
+- Never commit ".env" files or production credentials.
+- Use strong and unique JWT secrets.
+- Store database credentials securely in hosting environment variables.
+- Use HTTPS for production communication.
+- Configure CORS to allow only trusted frontend origins.
+- Use a dedicated database account with appropriate permissions.
+- Apply suitable document access permissions.
+- Configure upload size and file extension restrictions.
+- Enable SSL/TLS for cloud database connections.
+- Configure "TRUST_PROXY" only for trusted hosting proxies.
+- Keep OTP debugging disabled in production.
+- Configure real SMTP credentials for reliable production email delivery.
+- Back up the database and document storage regularly.
+- Review generated evaluation reports before publishing them.
+
+Troubleshooting
+
+Backend fails to start
+
+Check the Render deployment logs and verify:
+
+- Dependencies are installed.
+- The start command is correct.
+- Required environment variables are configured.
+- The server listens on the provided "PORT".
+
+Database connection fails
+
+Verify:
+
+- TiDB hostname and port.
+- Database username and password.
+- Database name.
+- SSL/TLS configuration.
+- Database network and access settings.
+
+Frontend cannot communicate with backend
+
+Verify:
+
+- "REACT_APP_API_BASE" contains the correct Render backend URL.
+- The Render backend is running.
+- The backend CORS configuration includes the Vercel frontend origin.
+- The frontend has been redeployed after environment variable changes.
+
+Admin dashboard returns 403
+
+Ensure the logged-in account has administrator privileges.
+
+Evaluation charts are empty
+
+Verify that the "evaluation_results" table contains records for the selected date range and metric.
+
+Document uploads are unavailable
+
+Check upload size restrictions, backend logs, storage configuration, and hosting filesystem persistence.
+
+GitHub Repository
+
+Repository:
+
+https://github.com/siddheshmhatre174-sys/DocGuard
+
+Author
+
+Siddhesh Mhatre
+
+GitHub: https://github.com/siddheshmhatre174-sys
+
+License
+
+No license file is currently included.
