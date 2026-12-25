@@ -409,3 +409,74 @@ button { font: inherit; }
   .dg-contact-hero h1 { font-size: 35px; }
   .dg-contact-intro h2 { font-size: 27px; }
 }
+
+/* =================================
+   GLOBAL FONT SIZE IMPROVEMENTS
+================================= */
+
+html {
+    font-size: 17px;
+}
+
+body {
+    font-size: 1rem;
+    line-height: 1.6;
+}
+
+/* Paragraphs and general text */
+p,
+span,
+label,
+li {
+    line-height: 1.6;
+}
+
+/* Form fields */
+input,
+textarea,
+select,
+button {
+    font-size: 1rem;
+}
+
+/* Headings */
+h1 {
+    font-size: 2.5rem;
+}
+
+h2 {
+    font-size: 2rem;
+}
+
+h3 {
+    font-size: 1.5rem;
+}
+
+/* Navigation */
+nav {
+    font-size: 1rem;
+}
+
+/* Tables */
+table {
+    font-size: 0.95rem;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 768px) {
+    html {
+        font-size: 16px;
+    }
+
+    h1 {
+        font-size: 2rem;
+    }
+
+    h2 {
+        font-size: 1.65rem;
+    }
+
+    h3 {
+        font-size: 1.3rem;
+    }
+}
