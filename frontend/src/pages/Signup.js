@@ -4,9 +4,13 @@ import authService from '../services/authService';
 
 function Signup() {
   const [form, setForm] = useState({ name: '', email: '', password: '', confirm: '' });
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
   const [err, setErr] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const navigate = useNavigate();
+
+  const update = (field, value) => setForm(current => ({ ...current, [field]: value }));
 
   const submit = async (event) => {
     event.preventDefault();
@@ -25,30 +29,70 @@ function Signup() {
   };
 
   return (
-    <main className="min-h-[calc(100vh-80px)] flex items-center justify-center bg-gradient-to-br from-slate-50 via-purple-50 to-blue-100 px-4 py-10">
-      <section className="w-full max-w-md rounded-2xl bg-white p-8 shadow-xl ring-1 ring-slate-200">
-        <div className="mb-7 text-center">
-          <p className="text-sm font-semibold tracking-widest text-purple-600">DOCGUARD</p>
-          <h1 className="mt-2 text-3xl font-bold text-slate-900">Create your account</h1>
-          <p className="mt-2 text-sm text-slate-500">Register to securely manage your documents.</p>
+    <main className="dg-auth-page dg-auth-page-signup">
+      <section className="dg-auth-shell dg-auth-shell-signup" aria-labelledby="signup-title">
+        <aside className="dg-auth-aside dg-auth-aside-signup">
+          <Link to="/" className="dg-auth-brand" aria-label="DocGuard home">
+            <span className="dg-auth-brand-mark">✓</span><span>Doc<span>Guard</span></span>
+          </Link>
+          <div className="dg-auth-aside-copy">
+            <span className="dg-auth-kicker">A SAFER WAY TO MANAGE FILES</span>
+            <h2>Make room for better, safer document workflows.</h2>
+            <p>Create your account and bring document access and activity into one organised workspace.</p>
+            <div className="dg-auth-visual-card">
+              <div className="dg-auth-visual-top"><span>DOCGUARD WORKSPACE</span><span className="dg-auth-live-dot">● SECURE</span></div>
+              <div className="dg-auth-visual-icon">▤</div>
+              <b>Your documents, organised.</b>
+              <small>Access controls · Activity visibility · Secure sharing</small>
+              <div className="dg-auth-visual-line"><i /></div>
+            </div>
+          </div>
+          <div className="dg-auth-aside-foot">GET STARTED WITH DOCGUARD</div>
+          <div className="dg-auth-decoration dg-auth-decoration-one" />
+          <div className="dg-auth-decoration dg-auth-decoration-two" />
+        </aside>
+
+        <div className="dg-auth-form-panel">
+          <div className="dg-auth-form-wrap dg-auth-form-wrap-signup">
+            <div className="dg-auth-mobile-brand"><span className="dg-auth-brand-mark">✓</span> Doc<span>Guard</span></div>
+            <span className="dg-auth-eyebrow">CREATE YOUR ACCOUNT</span>
+            <h1 id="signup-title">Get started with DocGuard</h1>
+            <p className="dg-auth-subtitle">A few details are all you need to set up your workspace.</p>
+            {err && <div className="dg-auth-alert error" role="alert">{err}</div>}
+
+            <form onSubmit={submit} className="dg-auth-form">
+              <label htmlFor="signup-name">Full name</label>
+              <input id="signup-name" autoComplete="name" required value={form.name}
+                onChange={e => update('name', e.target.value)} placeholder="Enter your full name" />
+              <label htmlFor="signup-email">Email address</label>
+              <input id="signup-email" autoComplete="email" required type="email" value={form.email}
+                onChange={e => update('email', e.target.value)} placeholder="name@example.com" />
+              <label htmlFor="signup-password">Password</label>
+              <div className="dg-auth-password">
+                <input id="signup-password" autoComplete="new-password" required minLength={8}
+                  type={showPassword ? 'text' : 'password'} value={form.password}
+                  onChange={e => update('password', e.target.value)} placeholder="At least 8 characters" />
+                <button type="button" onClick={() => setShowPassword(v => !v)} aria-label={showPassword ? 'Hide password' : 'Show password'}>
+                  {showPassword ? 'Hide' : 'Show'}
+                </button>
+              </div>
+              <label htmlFor="signup-confirm">Confirm password</label>
+              <div className="dg-auth-password">
+                <input id="signup-confirm" autoComplete="new-password" required type={showConfirm ? 'text' : 'password'}
+                  value={form.confirm} onChange={e => update('confirm', e.target.value)} placeholder="Re-enter your password" />
+                <button type="button" onClick={() => setShowConfirm(v => !v)} aria-label={showConfirm ? 'Hide password' : 'Show password'}>
+                  {showConfirm ? 'Hide' : 'Show'}
+                </button>
+              </div>
+              <p className="dg-auth-hint">Use at least 8 characters for your password.</p>
+              <button className="dg-auth-submit" type="submit" disabled={submitting}>
+                {submitting ? 'Creating account…' : 'Create account'} <span aria-hidden="true">→</span>
+              </button>
+            </form>
+            <p className="dg-auth-switch">Already have an account? <Link to="/login">Sign in</Link></p>
+            <p className="dg-auth-legal">Your account gives you access to DocGuard's document management workspace.</p>
+          </div>
         </div>
-        {err && <p role="alert" className="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{err}</p>}
-        <form onSubmit={submit} className="space-y-4">
-          <label className="block text-sm font-medium text-slate-700">Full name
-            <input autoComplete="name" required value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-3 outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100" placeholder="Your name" />
-          </label>
-          <label className="block text-sm font-medium text-slate-700">Email address
-            <input autoComplete="email" required type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-3 outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100" placeholder="you@example.com" />
-          </label>
-          <label className="block text-sm font-medium text-slate-700">Password
-            <input autoComplete="new-password" required minLength={8} type="password" value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-3 outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100" placeholder="At least 8 characters" />
-          </label>
-          <label className="block text-sm font-medium text-slate-700">Confirm password
-            <input autoComplete="new-password" required type="password" value={form.confirm} onChange={e => setForm({ ...form, confirm: e.target.value })} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-3 outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100" placeholder="Re-enter your password" />
-          </label>
-          <button disabled={submitting} className="w-full rounded-lg bg-purple-600 px-4 py-3 font-semibold text-white transition hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-60">{submitting ? 'Creating account…' : 'Create account'}</button>
-        </form>
-        <p className="mt-6 text-center text-sm text-slate-600">Already registered? <Link className="font-semibold text-purple-700 hover:underline" to="/login">Log in</Link></p>
       </section>
     </main>
   );
